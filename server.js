@@ -26,17 +26,14 @@ app.use(express.json());
 app.use(morgan('dev'));
 
 // MongoDB Connection
-// Using billwell as the database name instead of test
 const MONGO_URI = 'mongodb+srv://kavin:n6fu9xtu@cluster0.ho6x3.mongodb.net/billwell?retryWrites=true&w=majority&appName=Cluster0';
 
-// Allow connections from any IP address (for development only)
 mongoose.connect(MONGO_URI, {
   serverSelectionTimeoutMS: 30000, // Increase timeout to 30 seconds
   socketTimeoutMS: 45000, // Close sockets after 45 seconds of inactivity
 })
   .then(() => {
     console.log('MongoDB Atlas connected successfully');
-    // Log the current database name
     console.log('Current database:', mongoose.connection.db.databaseName);
   })
   .catch(err => {
@@ -45,7 +42,12 @@ mongoose.connect(MONGO_URI, {
     process.exit(1); // Exit the process if we can't connect to MongoDB Atlas
   });
 
-// Status endpoint to check MongoDB connection
+// ✅ Root route (Fix for 404 error)
+app.get('/', (req, res) => {
+  res.send('Backend API is running...');
+});
+
+// ✅ Status endpoint to check MongoDB connection
 app.get('/api/status', (req, res) => {
   const status = {
     server: 'running',
@@ -54,7 +56,7 @@ app.get('/api/status', (req, res) => {
   res.json(status);
 });
 
-// Routes
+// ✅ Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/invoices', invoiceRoutes);
@@ -63,13 +65,13 @@ app.use('/api/sales-orders', salesOrderRoutes);
 app.use('/api/purchase-orders', purchaseOrderRoutes);
 app.use('/api/reports', reportRoutes);
 
-// Error handling middleware
+// ✅ Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({ error: err.message || 'Something went wrong!' });
 });
 
-// Start server
+// ✅ Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
